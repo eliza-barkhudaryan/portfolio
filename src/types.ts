@@ -22,3 +22,10 @@ export interface WritingItem {
   url: string;
   linkLabel?: string;
 }
+
+export interface ScoreClip {
+  name: string;
+  description: string;
+  path: string;
+  kind?: string;
+}

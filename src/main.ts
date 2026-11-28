@@ -1,14 +1,16 @@
 import { Button } from './components/Button';
 import { renderMusicPage } from './pages/Music';
+import { renderScoresPage } from './pages/Scores';
 import { renderPhotographyPage } from './pages/Photography';
 import { renderWritingPage } from './pages/Writing';
 import { renderContactsPage } from './pages/Contacts';
 import './style.css';
 
-type PageType = 'music' | 'photography' | 'writing' | 'contacts';
+type PageType = 'music' | 'scores' | 'photography' | 'writing' | 'contacts';
 
 const pages: { id: PageType; label: string; hint: string }[] = [
-    { id: 'music', label: 'Music', hint: 'Scores' },
+    { id: 'music', label: 'Music', hint: 'Tracks' },
+    { id: 'scores', label: 'Scores', hint: 'Sound' },
     { id: 'photography', label: 'Photography', hint: 'Frames' },
     { id: 'writing', label: 'Writing', hint: 'Essays' },
     { id: 'contacts', label: 'Contacts', hint: 'In touch' },
@@ -55,6 +57,9 @@ async function renderPage(): Promise<void> {
         switch (currentPage) {
             case 'music':
                 await renderMusicPage(contentContainer);
+                break;
+            case 'scores':
+                await renderScoresPage(contentContainer);
                 break;
             case 'photography':
                 await renderPhotographyPage(contentContainer);

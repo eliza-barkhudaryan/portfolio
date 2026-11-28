@@ -1,6 +1,6 @@
 # Eliza Barkhudaryan — Portfolio
 
-A newspaper-style portfolio website showcasing music, photography, and writing.
+A portfolio website for music, scores, photography, and writing. Pages read their lists from [storage.elizabarkhudaryan.me](https://storage.elizabarkhudaryan.me).
 
 ## Development
 
@@ -20,10 +20,11 @@ npm run preview
 
 ## Adding Content
 
+The lists you upload live in `upload/`. That folder is gitignored. Each `objects.json` goes in the matching folder on storage, next to its media files.
+
 ### Music
 
-1. Add your audio file (MP3) to `public/data/music/`
-2. Edit `public/data/music/objects.json`:
+Tracks. Edit `upload/music/objects.json`, then upload it to `music/objects.json`. `path` is the audio file’s URL, or a filename in that folder.
 
 ```json
 {
@@ -33,10 +34,25 @@ npm run preview
 }
 ```
 
+### Scores
+
+Short videos of sound design and film scoring, picture with sound. Edit `upload/scores/objects.json`, then upload it to `scores/objects.json`. Put the strongest clip first.
+
+`path` is a video URL, or a video filename in that folder (`.mp4`, `.webm`, or `.mov`). `kind` is the skill the clip shows, `Sound design` or `Score`.
+
+```json
+{
+  "name": "Theme Title",
+  "description": "What this clip is doing.",
+  "path": "theme.mp4",
+  "kind": "Score"
+}
+```
+
 ### Photography
 
-1. Add your images (JPG/PNG) to `public/data/photography/`
-2. Edit `public/data/photography/objects.json`:
+1. Add the images to the `photography` folder on storage.
+2. Edit `photography/objects.json`:
 
 ```json
 {
@@ -59,7 +75,7 @@ npm run preview
 
 ### Writing
 
-Edit `public/data/writing/objects.json`:
+Edit `writing/objects.json` on storage:
 
 ```json
 {
@@ -80,26 +96,17 @@ Edit `public/data/writing/objects.json`:
 
 ```
 portfolio/
-├── public/
-│   └── data/
-│       ├── music/
-│       │   └── objects.json      # Music entries
-│       ├── photography/
-│       │   └── objects.json      # Photography entries
-│       └── writing/
-│           └── objects.json      # Writing entries
+├── upload/                       # Local copies to upload. Gitignored.
+│   ├── music/objects.json        # Tracks
+│   └── scores/objects.json       # Score and sound-design videos
 ├── src/
-│   ├── components/
-│   │   ├── Button.ts
-│   │   ├── WorkCard.ts
-│   │   ├── SongPlayer.ts
-│   │   ├── PhotoSlider.ts
-│   │   └── LinkPlaceholder.ts
 │   ├── pages/
-│   │   ├── Music.ts
-│   │   ├── Photography.ts
-│   │   ├── Writing.ts
+│   │   ├── Music.ts              # music/objects.json
+│   │   ├── Scores.ts             # scores/objects.json
+│   │   ├── Photography.ts        # photography/objects.json
+│   │   ├── Writing.ts            # writing/objects.json
 │   │   └── Contacts.ts
+│   ├── storage.ts
 │   ├── types.ts
 │   ├── main.ts
 │   └── style.css

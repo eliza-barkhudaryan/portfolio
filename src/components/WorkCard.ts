@@ -4,6 +4,7 @@ export interface WorkCardProps {
     name: string;
     description: string;
     mediaElement: HTMLElement;
+    kicker?: string;
 }
 
 function doorKind(media: HTMLElement): DoorKind {
@@ -28,7 +29,12 @@ const inViewObserver =
           )
         : null;
 
-export function WorkCard({ name, description, mediaElement }: WorkCardProps): HTMLElement {
+export function WorkCard({
+    name,
+    description,
+    mediaElement,
+    kicker,
+}: WorkCardProps): HTMLElement {
     const card = document.createElement('article');
     card.className = 'work-card';
 
@@ -47,6 +53,13 @@ export function WorkCard({ name, description, mediaElement }: WorkCardProps): HT
 
     const header = document.createElement('header');
     header.className = 'work-card__header';
+
+    if (kicker) {
+        const kickerEl = document.createElement('p');
+        kickerEl.className = 'work-card__kicker';
+        kickerEl.textContent = kicker;
+        header.appendChild(kickerEl);
+    }
 
     const title = document.createElement('h3');
     title.className = 'work-card__title';
