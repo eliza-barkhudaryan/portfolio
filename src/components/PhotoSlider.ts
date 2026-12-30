@@ -1,14 +1,31 @@
 import type { PhotoObject } from '../types';
 
+const warmed = new Map<string, HTMLImageElement>();
+
+export function warmPhoto(url: string, priority: 'high' | 'low' | 'auto' = 'auto'): HTMLImageElement | null {
+  if (!url) return null;
+  const existing = warmed.get(url);
+  if (existing) return existing;
+
+  const image = new Image();
+  image.decoding = 'async';
+  image.fetchPriority = priority;
+  image.src = url;
+  warmed.set(url, image);
+  return image;
+}
+
 function arrowMark(direction: 'prev' | 'next'): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 12 20');
+  svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', direction === 'prev' ? 'M9 2 L3 10 L9 18' : 'M3 2 L9 10 L3 18');
+  path.setAttribute('d', direction === 'prev' ? 'M10.5 2.5 L5 8 L10.5 13.5' : 'M5.5 2.5 L11 8 L5.5 13.5');
   path.setAttribute('fill', 'none');
   path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', '1.2');
+  path.setAttribute('stroke-width', '1');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
   svg.appendChild(path);
   return svg;
 }
@@ -29,8 +46,7 @@ export function PhotoSlider({ photos, seriesTitle }: PhotoSliderProps): HTMLElem
 
   const img = document.createElement('img');
   img.className = 'photo-slider__image';
-  img.fetchPriority = 'high';
-  img.src = photos[0]?.path || '';
+  img.decoding = 'async';
   img.alt = photos[0]?.name || seriesTitle;
   imageContainer.appendChild(img);
 
@@ -84,8 +100,36 @@ export function PhotoSlider({ photos, seriesTitle }: PhotoSliderProps): HTMLElem
   nextButton.appendChild(arrowMark('next'));
   nextButton.setAttribute('aria-label', 'Next image');
 
-  function updateSlider(): void {
+  let showToken = 0;
+
+  function warmAround(index: number): void {
+    const count = photos.length;
+    if (count === 0) return;
+    warmPhoto(photos[index]?.path || '', 'high');
+    if (count < 2) return;
+    warmPhoto(photos[(index + 1) % count].path, 'high');
+    warmPhoto(photos[(index - 1 + count) % count].path, 'high');
+    if (count > 3) warmPhoto(photos[(index + 2) % count].path, 'low');
+  }
+
+  async function updateSlider(): Promise<void> {
+    const token = ++showToken;
     const currentPhoto = photos[currentIndex];
+    if (!currentPhoto) return;
+    warmAround(currentIndex);
+
+    const ready = warmed.get(currentPhoto.path);
+    const replacing = Boolean(img.getAttribute('src'));
+    if (ready && replacing && !ready.complete) {
+      try {
+        await ready.decode();
+      } catch {
+        // Swap anyway if decode fails; the request is already in flight.
+      }
+    }
+    if (token !== showToken) return;
+
+    if (!replacing) img.fetchPriority = 'high';
     img.src = currentPhoto.path;
     img.alt = currentPhoto.name || seriesTitle;
     updateCaption(currentPhoto);
@@ -109,6 +153,9 @@ export function PhotoSlider({ photos, seriesTitle }: PhotoSliderProps): HTMLElem
     event.preventDefault();
     step(event.key === 'ArrowRight' ? 1 : -1);
   });
+
+  warmAround(0);
+  void updateSlider();
 
   // Hide controls if only one image
   if (photos.length <= 1) {

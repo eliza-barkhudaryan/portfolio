@@ -1,6 +1,6 @@
 import { storageUrl } from '../storage';
 import { WorkCard } from '../components/WorkCard';
-import { PhotoSlider } from '../components/PhotoSlider';
+import { PhotoSlider, warmPhoto } from '../components/PhotoSlider';
 import type { PhotographyItem } from '../types';
 
 function isUrl(path: string): boolean {
@@ -16,17 +16,20 @@ function getPhotoPath(path: string): string {
   return isUrl(path) ? path : `./data/photography/${path}`;
 }
 
-function preloadImages(urls: string[]): void {
-  urls.forEach((url) => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.fetchPriority = 'low';
-    image.onload = image.onerror = () => {
-      image.onload = null;
-      image.onerror = null;
-    };
-    image.src = url;
-  });
+function preloadLater(urls: string[]): void {
+  let index = 0;
+  const pump = (): void => {
+    urls.slice(index, index + 2).forEach((url) => warmPhoto(url, 'low'));
+    index += 2;
+    if (index >= urls.length) return;
+    const schedule = window.requestIdleCallback?.bind(window);
+    if (schedule) schedule(() => pump());
+    else setTimeout(pump, 180);
+  };
+
+  const schedule = window.requestIdleCallback?.bind(window);
+  if (schedule) schedule(() => pump());
+  else setTimeout(pump, 180);
 }
 
 export async function renderPhotographyPage(container: HTMLElement): Promise<void> {
@@ -68,7 +71,7 @@ export async function renderPhotographyPage(container: HTMLElement): Promise<voi
 
     container.appendChild(grid);
 
-    preloadImages(
+    preloadLater(
       series.flatMap((item) => item.photos.map((photo) => photo.path)).filter((path) => !showing.has(path))
     );
   } catch (error) {

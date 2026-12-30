@@ -800,14 +800,15 @@ body::before {
     position: absolute;
     top: 46%;
     z-index: 2;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 64px;
     padding: 0;
-    border: 1px solid var(--line);
+    border: none;
     border-radius: 0;
-    background: rgba(7, 7, 8, 0.72);
+    background: transparent;
     box-shadow: none;
     color: var(--bone);
+    opacity: 0.82;
     pointer-events: auto;
 }
 
@@ -820,15 +821,16 @@ body::before {
 }
 
 .media-popup .photo-slider__button svg {
-    width: 12px;
+    width: 18px;
     height: 18px;
     display: block;
 }
 
 .media-popup .photo-slider__button:hover {
-    background: var(--cue);
-    border-color: var(--cue);
-    color: var(--void);
+    background: transparent;
+    border-color: transparent;
+    color: var(--bone);
+    opacity: 1;
 }
 
 .media-popup .photo-slider__indicator {
@@ -986,24 +988,31 @@ body::before {
 }
 
 .photo-slider__button {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
     background: transparent;
     color: var(--bone);
     border-radius: 0;
     cursor: pointer;
-    font-size: 0.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+}
+
+.photo-slider__button svg {
+    width: 16px;
+    height: 16px;
+    display: block;
 }
 
 .photo-slider__button:hover {
-    background: var(--cue);
-    color: var(--void);
-    border-color: var(--cue);
+    background: transparent;
+    color: var(--bone);
+    opacity: 1;
 }
 
 .photo-slider__indicator {
