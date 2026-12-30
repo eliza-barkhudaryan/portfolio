@@ -12,7 +12,7 @@ const pages: { id: PageType; label: string; hint: string }[] = [
     { id: 'scores', label: 'Scores', hint: 'Sound' },
     { id: 'music', label: 'Music', hint: 'Tracks' },
     { id: 'photography', label: 'Photography', hint: 'Frames' },
-    { id: 'writing', label: 'Writing', hint: 'Essays' },
+    { id: 'writing', label: 'Writing', hint: 'Articles' },
     { id: 'contacts', label: 'Contacts', hint: 'In touch' },
 ];
 
