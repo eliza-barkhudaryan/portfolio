@@ -9,14 +9,14 @@ import './style.css';
 type PageType = 'music' | 'scores' | 'photography' | 'writing' | 'contacts';
 
 const pages: { id: PageType; label: string; hint: string }[] = [
-    { id: 'music', label: 'Music', hint: 'Tracks' },
     { id: 'scores', label: 'Scores', hint: 'Sound' },
+    { id: 'music', label: 'Music', hint: 'Tracks' },
     { id: 'photography', label: 'Photography', hint: 'Frames' },
     { id: 'writing', label: 'Writing', hint: 'Essays' },
     { id: 'contacts', label: 'Contacts', hint: 'In touch' },
 ];
 
-let currentPage: PageType = 'music';
+let currentPage: PageType = 'scores';
 let dismissedHint: PageType | null = null;
 
 function renderNavigation(): void {
@@ -52,14 +52,13 @@ async function renderPage(): Promise<void> {
     if (!contentContainer) return;
 
     contentContainer.innerHTML = '<p class="loading">Loading...</p>';
-
     try {
         switch (currentPage) {
-            case 'music':
-                await renderMusicPage(contentContainer);
-                break;
             case 'scores':
                 await renderScoresPage(contentContainer);
+                break;
+            case 'music':
+                await renderMusicPage(contentContainer);
                 break;
             case 'photography':
                 await renderPhotographyPage(contentContainer);
